@@ -23,3 +23,23 @@ body {
   background: #f97316;
   border-radius: 10px;
 }
+
+/* Image preview horizontal scrollbar */
+.image-scrollbar::-webkit-scrollbar {
+  height: 3px;
+}
+
+.image-scrollbar::-webkit-scrollbar-thumb {
+  background: #f0aa49;
+  border-radius: 10px;
+}
+
+.image-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Firefox */
+.image-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #f0aa49 transparent;
+}

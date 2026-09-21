@@ -1,27 +1,16 @@
-/* eslint-disable no-unused-vars */
-
-import { shallowEqual, useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import {
     addNotification,
     filterNotifications} from "../Redux/Slices/notificationSlice";
 
 const useNotificationsData = () => {
   const dispatch = useDispatch();
-  const notifications = useSelector(
-    (store) => store.notifications,
-    shallowEqual
-  );
-  const loggedInUser = useSelector((state) => state.auth.user);
-  const navigate = useNavigate();
-  const usersList = useSelector((store) => store.auth.usersList); // existing cached users
 
-
-  const getAllNotifications = async (userId) => {
+  const getAllNotifications = async () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:8085/notification/get-notification-by-user/${userId}?read=false`,
+        `http://localhost:8085/api/v1/notification?read=false`,
         {
           method: "GET",
           headers: {
@@ -30,16 +19,16 @@ const useNotificationsData = () => {
           },
         }
       );
+      if (!response.ok) throw new Error(`Notification request failed: ${response.status}`);
       const data = await response.json();
-      console.log("All Notifications received:", data); // Debugging line
 
-      // if(data?.messageResponse?.status=="success")
-      dispatch(addNotification(data));
+      console.log("REceived notifications : ", data);
+      dispatch(addNotification(Array.isArray(data) ? data : []));
 
       // Assuming you have a Redux action to set user data
       return data;
     } catch (error) {
-      console.error("Error fetching users notifications:", error);
+      console.error("Error fetching notifications:", error);
       return [];
     }
   };
@@ -50,7 +39,7 @@ const useNotificationsData = () => {
     const token = localStorage.getItem("token");
     try {
       const response = await fetch(
-        `http://localhost:8085/notification/delete/${notificationId}`,
+        `http://localhost:8085/api/v1/notification/${notificationId}`,
         {
           method: "DELETE",
           headers: {
@@ -69,7 +58,6 @@ const useNotificationsData = () => {
         data = await response.text(); // fallback to plain text
       }
 
-      console.log("Notification deleted:", data);
       dispatch(filterNotifications(notificationId));
 
       // Debugging line

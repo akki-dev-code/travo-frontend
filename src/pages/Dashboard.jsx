@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useCallback, useEffect, useRef } from "react";
 import useBlog from "../CustomHooks/useBlog";
 import { addBlog, setBlogsNextPageToken } from "../Redux/Slices/blogsSlice";
+import useNotificationsData from '../CustomHooks/useNotificationsData';
 
 const Dashboard = () => {
     const navigate = useNavigate();
@@ -41,12 +42,14 @@ const Dashboard = () => {
   const loadMoreRef = useRef(null);
 
   const { getAllBlogs } = useBlog();
+  const {getAllNotifications} = useNotificationsData();
 
   const currentBlogs = useSelector((store) => store.blog.blogs, shallowEqual);
   const blogNextPageToken = useSelector(
     (store) => store.blog.nextPageToken,
     shallowEqual
   );
+
 
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -102,9 +105,12 @@ const Dashboard = () => {
       console.log("Fetching initial blogs...");
       loadMoreBlogs();
     }
+    getAllNotifications();
   }, []);
 
-    return (<div className="flex flex-col xl:flex-row gap-8 max-w-7xl mx-auto">
+    return (
+    <div className="flex flex-col xl:flex-row gap-8 max-w-7xl mx-auto">
+
       {/* Main Feed */}
       <div className="flex-1 space-y-6">
         {/* Create Post Widget */}

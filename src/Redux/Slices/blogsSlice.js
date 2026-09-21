@@ -12,24 +12,12 @@ const blogsSlice = createSlice({
   },
   reducers: {
     addBlog: (state, action) => {
-      //--Old code ---------
-      // const incomingBlogs = Array.isArray(action.payload)
-      //   ? action.payload
-      //   : [action.payload];
 
-      // const filteredBlogs = state.blogs.filter(
-      //   (blog) =>
-      //     blog?.blogId != null &&
-      //     !incomingBlogs?.some(
-      //       (existingBlog) => existingBlog.blogId === blog.blogId
-      //     )
-      // );
+       const blogs = Array.isArray(action.payload)
+        ? action.payload
+        : [action.payload];
 
-      // state.blogs = Array.isArray(filteredBlogs)
-      //   ? [...filteredBlogs, ...incomingBlogs]
-      //   : [...incomingBlogs];
-
-       state.blogs.push(...action.payload);
+    state.blogs.push(...blogs);
     },
     filterBlog: (state, action) => {
       const { blogId } = action.payload;

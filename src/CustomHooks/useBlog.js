@@ -1,11 +1,13 @@
 /* eslint-disable no-unused-vars */
 
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { addBlog, filterBlog, updatePostLike, updatePostViews, updateSuccess } from "../Redux/Slices/blogsSlice";
 
 const useBlog = ()=>{
    
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
    const uploadImageToCloudinary = async (file) => {
 
@@ -37,7 +39,7 @@ const useBlog = ()=>{
     const token = localStorage.getItem("token");
     console.log("Received blog data is: ", blogData);
 
-    const imageUploadPromises = blogData.blogImages.map(async (imageFile) => {
+    const imageUploadPromises = blogData.imageUrls.map(async (imageFile) => {
 
       if (imageFile instanceof File) {
         return await uploadImageToCloudinary(imageFile);
@@ -51,12 +53,14 @@ const useBlog = ()=>{
 
     const finalBlogData = {
       ...blogData,
-      blogImages: imageUrls, // replace File objects with Cloudinary URLs
-      cloudinaryImagePublicIds: publicIds, // optional, in case you need to delete later
+      imageUrls: imageUrls, // replace File objects with Cloudinary URLs
+      cloudinaryPublicIds: publicIds, // optional, in case you need to delete later
     };
 
+    console.log("final blog data after uploading images: ",finalBlogData);
+
     const response = await fetch(
-        `http://localhost:8085/blog/create-blog`,
+        `http://localhost:8085/api/v1/blogs`,
         {
           method: "POST",
           headers: {
@@ -74,10 +78,11 @@ const useBlog = ()=>{
       else
       {
           console.log("Blog Created Successfully: ",data);
-          dispatch(addBlog(data));
-          dispatch(updateSuccess({success:true,message:data?.messageResponse?.message}));
+          dispatch(addBlog(data?.data));
+          dispatch(updateSuccess({success:data?.success,message:data?.message}));
       }
-        
+      
+      navigate("/dashboard");
 
     // console.log("Final blog data to send to backend: ", finalBlogData);
     
@@ -123,7 +128,7 @@ const updateBlog = async (blogData, blogId) => {
     console.log("Blog data to update after image uploads: ", finalBlogData);
 
     const response = await fetch(
-      `http://localhost:8085/blog/update-blog/${blogId}`,
+      `http://localhost:8085/api/v1/blogs/${blogId}`,
       {
         method: "PUT",
         headers: {
@@ -153,7 +158,7 @@ const getAllBlogs = async(page)=>{
   const token = localStorage.getItem("token");
   try {
       const response = await fetch(
-        `http://localhost:8085/blog/get-all-blogs?page=${page}&size=10`,
+        `http://localhost:8085/api/v1/blogs/get-all?page=${page}&size=10`,
         {
           method: "GET",
           headers: {

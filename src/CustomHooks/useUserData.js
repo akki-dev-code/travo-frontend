@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import {
+  setNextPageToken,
   setUsersData,
   updateCloseFriends,
   updateFollowings,
@@ -31,7 +32,7 @@ const useUserData = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:8085/user/get-all-users?page=${page}&size=10`,
+        `http://localhost:8085/api/v1/user/all?page=${page}&size=10`,
         {
           method: "GET",
           headers: {
@@ -43,7 +44,8 @@ const useUserData = () => {
       const data = await response.json();
       console.log("All Users data received:", data); // Debugging line
 
-      dispatch(setUsersData(data));
+      dispatch(setUsersData(data?.content));
+      dispatch(setNextPageToken(!data?.last));
 
       // Assuming you have a Redux action to set user data
       return data;

@@ -10,6 +10,7 @@ import Explore from "./pages/Explore";
 import Messages from "./pages/Messages";
 import MyTrips from "./pages/MyTrips";
 import CreateTrip from "./pages/CreateTrip";
+import CreateBlog from "./pages/CreateBlog";
 import Profile from "./pages/Profile";
 import TripDetails from "./pages/TripDetails";
 import Settings from "./pages/Settings";
@@ -58,22 +59,22 @@ const App = () => {
     return () => clearTimeout(timer);
   }, [dispatch, notifications?.notificationStatus]);
 
-  useEffect(() => {
-    if (chats == null || chats.length === 0) {
-      fetchChats(loggedInUser?.userId);
-    }
-  }, [loggedInUser]);
+  // useEffect(() => {
+  //   if (chats == null || chats.length === 0) {
+  //     fetchChats(loggedInUser?.userId);
+  //   }
+  // }, [loggedInUser]);
 
-  useEffect(() => {
-    chats?.forEach((chat) => fetchMessages(chat?.chatId));
-  }, [loggedInUser]);
+  // useEffect(() => {
+  //   chats?.forEach((chat) => fetchMessages(chat?.chatId));
+  // }, [loggedInUser]);
 
-  useEffect(() => {
-    if (allUsers && allUsers.length > 0) {
-      const trips = allUsers.flatMap((user) => user.trips || []);
-      dispatch(addTrips(trips));
-    }
-  }, [allUsers, dispatch]);
+  // useEffect(() => {
+  //   if (allUsers && allUsers.length > 0) {
+  //     const trips = allUsers.flatMap((user) => user.trips || []);
+  //     dispatch(addTrips(trips));
+  //   }
+  // }, [allUsers, dispatch]);
 
   return (
     <div className="min-h-screen">
@@ -88,26 +89,52 @@ const App = () => {
               transition={{ duration: 0.5 }}
             >
               <Alert
-                variant=""
-                className={`${theme === "dark" ? "bg-black" : "bg-orange-100"} text-lg font-semibold max-w-96 min-w-64 m-auto`}
+                variant="default"
+                className={`${
+                  notifications?.error
+                    ? "bg-red-500/15 border-red-400/30 text-red-100"
+                    : "bg-emerald-500/15 border-emerald-400/30 text-emerald-50"
+                } 
+  backdrop-blur-xl
+  shadow-2xl
+  rounded-2xl
+  border
+  max-w-96
+  min-w-64
+  m-auto
+  px-4
+  py-3
+  text-sm
+  font-semibold
+  transition-all
+  duration-300`}
               >
                 <AlertDescription className="message-box">
-                  <div className="flex items-center gap-2">
-                    <Avatar className="border border-black">
-                      <AvatarImage
-                        src={
-                          notifications?.newNotification?.senderProfilePic ||
-                          DEFAULT_MALE_PIC
-                        }
-                        alt="sender"
-                      />
-                      <AvatarFallback />
-                    </Avatar>
-                    <h1>
-                      {notifications?.newNotification?.senderName}
-                      {"\u00A0"}
-                      {notifications?.newNotification?.message}
-                    </h1>
+                  <div className="flex items-center gap-3">
+                    {notifications?.newNotification?.message ? (
+                      <>
+                        <Avatar className="border border-white/30 shadow-md shrink-0">
+                          <AvatarImage
+                            src={
+                              notifications.newNotification.senderProfilePic ||
+                              DEFAULT_MALE_PIC
+                            }
+                            alt="sender"
+                          />
+                          <AvatarFallback />
+                        </Avatar>
+
+                        <h1 className="leading-relaxed">
+                          {notifications.newNotification.senderName}
+                          {"\u00A0"}
+                          {notifications.newNotification.message}
+                        </h1>
+                      </>
+                    ) : (
+                      <h1 className="leading-relaxed text-center w-full">
+                        {notifications?.message}
+                      </h1>
+                    )}
                   </div>
                 </AlertDescription>
               </Alert>
@@ -129,6 +156,10 @@ const App = () => {
             <Route path="/messages" element={<Messages />} />
             <Route path="/trips" element={<MyTrips />} />
             <Route path="/trips/create" element={<CreateTrip />} />
+            <Route
+              path="/blogs/create"
+              element={<CreateBlog formType="create" />}
+            />
             <Route path="/trips/:tripId" element={<TripDetails />} />
             <Route path="/profile/:userId" element={<Profile />} />
             <Route path="/settings" element={<Settings />} />

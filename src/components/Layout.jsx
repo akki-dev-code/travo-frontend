@@ -141,7 +141,11 @@ const Layout = () => {
             </button>
             <NavLink to="/trips/create" className="hidden sm:flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-2.5 rounded-lg text-sm font-semibold shadow-lg shadow-primary/25 transition-all">
               <PlusCircle size={18} />
-              <span>New Trip</span>
+              <span>Trip</span>
+            </NavLink>
+            <NavLink to="/blogs/create" className="hidden sm:flex items-center gap-2 bg-primary hover:bg-primary-hover text-white px-5 py-2.5 rounded-lg text-sm font-semibold shadow-lg shadow-primary/25 transition-all">
+              <PlusCircle size={18} />
+              <span>Blog</span>
             </NavLink>
             <div className="w-px h-6 bg-slate-200 dark:bg-slate-800 mx-2 hidden sm:block" />
             <ThemeToggle />
